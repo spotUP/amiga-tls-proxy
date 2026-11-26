@@ -1,0 +1,19 @@
+[Unit]
+Description=WRP remote render proxy (amiga-tls-proxy tier 2)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=amiga-tls-proxy
+# 640x480x16 palette GIF suits AGA/OCS screens; ismap = click map mode.
+ExecStart=@WRP_BIN@ -l :@RENDER_PORT@ -m ismap -t gif -g 640x480x16 -d -h -b /usr/bin/chromium
+Restart=on-failure
+MemoryMax=1G
+Nice=5
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/amiga-tls-proxy
+
+[Install]
+WantedBy=multi-user.target

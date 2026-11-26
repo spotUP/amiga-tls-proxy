@@ -1,0 +1,4 @@
+#!/bin/sh
+# WebOne converter wrapper: same arguments as `convert`, but killed after 20 s so one stuck
+# conversion cannot hang the proxy (WebOne issue 13). Installed to /usr/local/lib/amiga-tls-proxy/.
+exec timeout 20 convert "$@"

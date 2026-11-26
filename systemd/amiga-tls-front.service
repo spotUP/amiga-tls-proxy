@@ -1,0 +1,13 @@
+[Unit]
+Description=amiga-tls-proxy front door page and health file
+After=network-online.target
+
+[Service]
+DynamicUser=yes
+ExecStart=/usr/bin/python3 -m http.server @FRONT_PORT@ --directory /usr/share/amiga-tls-proxy/www
+Restart=on-failure
+MemoryMax=64M
+Nice=10
+
+[Install]
+WantedBy=multi-user.target
