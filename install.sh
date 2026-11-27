@@ -71,8 +71,12 @@ $APT --no-install-recommends curl ca-certificates imagemagick coreutils python3
 
 # WebOne needs the .NET runtime; Debian has none in main, the Microsoft repo may be needed.
 if ! command -v dotnet >/dev/null 2>&1; then
-  $APT --no-install-recommends dotnet-runtime-10.0 ||
-    die ".NET 10 runtime missing. Add the Microsoft apt repo (https://learn.microsoft.com/dotnet/core/install/linux-debian), then rerun."
+  # Debian has no dotnet package; fall back to Microsoft's installer script (runtime only).
+  { $APT --no-install-recommends dotnet-runtime-10.0 ||
+    { curl -fsSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh &&
+      bash /tmp/dotnet-install.sh --runtime dotnet --channel 10.0 --install-dir /usr/share/dotnet &&
+      ln -sf /usr/share/dotnet/dotnet /usr/bin/dotnet; }; } ||
+    die ".NET 10 runtime install failed (see https://learn.microsoft.com/dotnet/core/install/linux-debian)."
 fi
 
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
